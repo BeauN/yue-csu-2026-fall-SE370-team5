@@ -152,12 +152,57 @@ public class ReceiptReviewController {
 
     @FXML
     private void onEditItemClick() {
+        //Get the ReceiptItem selected in the TableView.
+        ReceiptItem selectedItem = itemTable.getSelectionModel().getSelectedItem();
 
+        if(selectedItem == null) {
+            AlertUtils.showError("No Item Selected",
+                    "Please select an item to edit.");
+            return;
+        }
+
+        //Save the current Receipt Review fields before leaving the screen
+        if(!saveReviewFields()) {
+            return;
+        }
+        //Goto edit screen
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("edit-item-view.fxml"));
+            Scene scene = new Scene(loader.load(), 390, 700);
+            EditItemController controller = loader.getController();
+
+            //Pass existing Bill and selected ReceiptItem
+            controller.setBill(bill);
+            controller.setSelectedItem(selectedItem);
+
+            Stage stage = (Stage) itemTable.getScene().getWindow();
+            stage.setScene(scene);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            AlertUtils.showError("Navigation Error", "Unable to open the Edit Item Screen");
+        }
     }
 
     @FXML
     private void onDeleteItemClick(){
+        ReceiptItem selectedItem = itemTable.getSelectionModel().getSelectedItem();
 
+        if(selectedItem == null) {
+            AlertUtils.showError("No Item Selected", "Please select an item to delete.");
+            return;
+        }
+        //Ask user to confirm deletion
+        boolean confirmed = AlertUtils.showConfirmation("Delete Item",
+                "Are you sure you want to delete " + selectedItem.getName() + "?");
+
+        if(!confirmed) {
+            return;
+        }
+        //Remove from receipt, TableView, then recalculate and display total.
+        receipt.removeItem(selectedItem);
+        itemTable.getItems().remove(selectedItem);
+        receiptTotalField.setText(String.format("%.2f", receipt.getTotal()));
     }
 
     @FXML

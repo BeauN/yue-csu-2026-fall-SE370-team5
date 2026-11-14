@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="700.0" prefWidth="390.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.splitdish.SelectDinersController">
+   <children>
+      <VBox alignment="TOP_CENTER" layoutX="125.0" layoutY="130.0" prefHeight="700.0" prefWidth="390.0" spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <padding>
+            <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+         </padding>
+         <children>
+            <Label text="Select Diners">
+               <font>
+                  <Font name="System Bold" size="22.0" />
+               </font>
+            </Label>
+            <VBox prefHeight="77.0" prefWidth="330.0" spacing="5.0">
+               <children>
+                  <Label maxWidth="1.7976931348623157E308" text="Assigning Item" />
+                  <Label fx:id="selectedItemLabel" maxWidth="1.7976931348623157E308" text="Label">
+                     <font>
+                        <Font name="System Bold" size="18.0" />
+                     </font>
+                  </Label>
+                  <Label maxWidth="1.7976931348623157E308" text="Select diners to split this item" />
+               </children></VBox>
+            <ListView fx:id="dinerListView" minHeight="250.0" prefHeight="350.0" prefWidth="200.0" />
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="15.0">
+               <children>
+                  <Button mnemonicParsing="false" onAction="#onCancelClick" text="Cancel" />
+                  <Button mnemonicParsing="false" onAction="#onSaveClick" text="Save Assignment" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>
