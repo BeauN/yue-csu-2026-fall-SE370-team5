@@ -183,17 +183,32 @@ public class ItemAssignmentController {
      */
     @FXML
     private void onContinueClick() {
-        //check every ReceiptIem in the bill's receipt
-        for(ReceiptItem item: bill.getReceipt().getItems()) {
+        BillCalculator calculator = new BillCalculator();
 
-            //If an item has no OrderShares it hasn't been assigned
-            if(bill.getSharesForItem(item).isEmpty()) {
-                AlertUtils.showError("Unassigned Items",
-                        "Please assign all items before continuing.");
-                return;
-            }
+        //Make sure every item is assigned
+        if(!calculator.allItemsFullyAssigned(bill)) {
+            AlertUtils.showError("Incomplete Assignment",
+                    "Please fully assign every receipt item before continuing.");
+            return;
+        }
+        try {
+            //load summary screen
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("bill-view.fxml"));
+            Scene scene = new Scene(loader.load(), 390, 700);
+
+            //Pass the existing bill to the Summary controller
+            BillController controller = loader.getController();
+            controller.setBill(bill);
+
+            //Display the Summary screen
+            Stage stage = (Stage)itemListView.getScene().getWindow();
+            stage.setScene(scene);
+        } catch (IOException e) {
+            e.printStackTrace();
+            AlertUtils.showError("Navigation Error", "Unable to open Bill Summary.");
         }
     }
+
 
 }
 

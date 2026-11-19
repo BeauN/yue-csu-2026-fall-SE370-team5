@@ -50,7 +50,7 @@ public class ReceiptReviewController {
         if(bill == null) {
             tipPercentageField.setText("0.00");
         } else {
-            tipPercentageField.setText(String.format(java.util.Locale.US, "%.2f", bill.getTipPercentage()));
+            tipPercentageField.setText(String.format(java.util.Locale.US, "%.2f", bill.getTipPercentage() * 100));
         }
     }
 
@@ -77,7 +77,9 @@ public class ReceiptReviewController {
 
         try{
             tax = Double.parseDouble(taxField.getText().trim());
-            tip = Double.parseDouble(tipPercentageField.getText().trim());
+
+            //we gotta sanitize the input if the user included a % so we call a helper method
+            tip = parseTipPercentage();
 
             if(!Double.isFinite(tax) || !Double.isFinite(tip) ||
                     tax < 0 || tip < 0) {
@@ -91,9 +93,23 @@ public class ReceiptReviewController {
         //we validate all three values before setting them, so we don't save a partially invalid receipt
         receipt.setRestaurantName(name);
         receipt.setTax(tax);
-        bill.setTipPercentage(tip);
+        bill.setTipPercentage(tip/100);
 
         return true;
+    }
+
+    /**
+     * Reads the tip entered by the user.
+     * Removes percent signs and converts the remaining text to a double.
+     *
+     * @return The tip percentage, such as 20.0 for 20%.
+     * @throws NumberFormatException if the input is invalid.
+     */
+    private double parseTipPercentage() {
+        String input = tipPercentageField.getText().trim();
+        input = input.replace("%", "").trim();
+
+        return Double.parseDouble(input);
     }
 
     @FXML
@@ -239,15 +255,15 @@ public class ReceiptReviewController {
             return;
         }
         try {
-            double tip = Double.parseDouble(tipPercentageField.getText());
+            double tip = parseTipPercentage();
             if(!Double.isFinite(tip) || tip < 0) {
                 throw new NumberFormatException();
             }
-            bill.setTipPercentage(tip);
+            bill.setTipPercentage(tip/100);
             tipPercentageField.setText(String.format(java.util.Locale.US, "%.2f", tip));
 
         } catch (NumberFormatException e) {
-            tipPercentageField.setText(String.format(java.util.Locale.US, "%.2f", bill.getTipPercentage()));
+            tipPercentageField.setText(String.format(java.util.Locale.US, "%.2f", bill.getTipPercentage() * 100));
             AlertUtils.showError("Invalid Tip", "Please enter a valid, non-negative tip percentage.");
         }
 

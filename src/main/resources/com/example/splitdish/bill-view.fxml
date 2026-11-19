@@ -17,12 +17,15 @@
                   <Font name="System Bold" size="22.0" />
                </font>
             </Label>
-            <Label text="Total including tip" />
-            <Label fx:id="grandTotalLabel" text="Label">
-               <font>
-                  <Font name="System Bold" size="18.0" />
-               </font>
-            </Label>
+            <VBox alignment="CENTER" prefHeight="65.0" prefWidth="330.0" spacing="5.0">
+               <children>
+                  <Label text="Total including tip" />
+                  <Label fx:id="grandTotalLabel" text="Label">
+                     <font>
+                        <Font name="System Bold" size="18.0" />
+                     </font>
+                  </Label>
+               </children></VBox>
             <Label maxWidth="1.7976931348623157E308" text="Diner totals" />
             <ListView fx:id="dinerTotalsListView" maxWidth="330.0" minHeight="250.0" prefHeight="350.0" />
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
