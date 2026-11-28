@@ -128,6 +128,15 @@ public class ReceiptReviewController {
             return;
         }
 
+        // Tax cannot be distributed proportionally if
+        // the food subtotal is zero.
+        if (receipt.getSubtotal() == 0.0 && receipt.getTax() > 0.0) {
+            AlertUtils.showError("Invalid Tax",
+                    "The food subtotal must be greater than zero "
+                            + "when tax is greater than zero.");
+            return;
+        }
+
         //load the Diner window
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -215,9 +224,19 @@ public class ReceiptReviewController {
         if(!confirmed) {
             return;
         }
-        //Remove from receipt, TableView, then recalculate and display total.
+        // Retrieve all OrderShares associated with the selected item
+        // and remove them from the Bill.
+        for (OrderShare share : bill.getSharesForItem(selectedItem)) {
+            bill.removeOrderShare(share);
+        }
+
+        // Remove the item from the Receipt.
         receipt.removeItem(selectedItem);
+
+        // Remove the item from the TableView.
         itemTable.getItems().remove(selectedItem);
+
+        // Display the recalculated receipt total.
         receiptTotalField.setText(String.format("%.2f", receipt.getTotal()));
     }
 

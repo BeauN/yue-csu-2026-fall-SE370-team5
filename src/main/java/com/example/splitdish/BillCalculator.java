@@ -88,10 +88,10 @@ public class BillCalculator {
      * leftover cents so that the combined diner totals match the bill.
      *
      * @param bill The bill containing the receipt, diners, and OrderShares.
-     * @return A map associating each diner with their final amount owed.
+     * @return A map associating each diner with their final amount owed in whole cents.
      * @throws IllegalStateException if the totals cannot be reconciled.
      */
-    public Map<Diner, Double> calculateReconciledTotals(Bill bill) {
+    public Map<Diner, Long> calculateReconciledTotals(Bill bill) {
 
         // STAGE 1: Calculate whole cents and fractional remainders.
 
@@ -184,25 +184,8 @@ public class BillCalculator {
             remainingCents--;
         }
 
-
-        // STAGE 4: Convert the reconciled cents back into dollars.
-
-        // Create the Map that will be returned to the calling controller.
-        Map<Diner, Double> finalTotals = new LinkedHashMap<>();
-
-        // Examine each diner's reconciled amount.
-        for (Diner diner : totalsInCents.keySet()) {
-
-            // Retrieve the diner's amount in whole cents.
-            long cents = totalsInCents.get(diner);
-
-            // Divide by 100.0 to convert cents back into dollars.
-            double dollars = cents / 100.0;
-
-            // Store the diner and their final dollar amount.
-            finalTotals.put(diner, dollars);
-        }
-
-        return finalTotals;
+        // Return each diner's reconciled amount in whole cents.
+        // The controller will convert these amounts into dollars for display.
+        return totalsInCents;
     }
 }

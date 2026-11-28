@@ -102,13 +102,23 @@ public class ItemAssignmentController {
                                         String.format("$%.2f", item.getPrice())
                                 );
 
-                                // Ask the bill for all OrderShares belonging to this item.
-                                // If there are no shares, the item hasn't been assigned.
-                                // Else count the shares to find how many diners are assigned to the item.
-                                String status = bill.getSharesForItem(item).isEmpty()
-                                        ? "Unassigned" //if true
-                                        : "Assigned to " + bill.getSharesForItem(item).size() + " diner(s)"; //if false
+                                // Finding assigned and unassigned items next.
+                                BillCalculator calculator = new BillCalculator();
+                                String status;
 
+                                // Check whether the item has any assigned diners.
+                                if (bill.getSharesForItem(item).isEmpty()) {
+                                    status = "Unassigned";
+                                }
+                                // Check whether the item requires reassignment.
+                                else if (calculator.getUnassignedItems(bill).contains(item)) {
+                                    status = "Incomplete Assignment";
+                                }
+                                // Otherwise, the item is fully assigned.
+                                else {
+                                    status = "Assigned to "
+                                            + bill.getSharesForItem(item).size() + " diner(s)";
+                                }
                                 // Create a Label containing the assignment status.
                                 Label statusLabel = new Label(status);
 
@@ -206,6 +216,10 @@ public class ItemAssignmentController {
         } catch (IOException e) {
             e.printStackTrace();
             AlertUtils.showError("Navigation Error", "Unable to open Bill Summary.");
+        } catch (IllegalStateException e) {
+            // The calculator could not reconcile the diner totals.
+            // Display an error and remain on the Item Assignment screen.
+            AlertUtils.showError("Calculation Error", e.getMessage());
         }
     }
 

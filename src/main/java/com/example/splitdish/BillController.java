@@ -9,10 +9,24 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import javafx.scene.control.ListCell;
+import javafx.util.Callback;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.control.Label;
+import javafx.geometry.Pos;
 
 public class BillController {
 
     private Bill bill;
+
+    // Used to perform bill calculations.
+    private final BillCalculator calculator = new BillCalculator();
+
+    // Stores each diner's reconciled final amount owed.
+    private Map<Diner, Long> dinerTotals = new LinkedHashMap<>();
 
     @FXML
     private Label grandTotalLabel;
@@ -28,16 +42,43 @@ public class BillController {
     @FXML
     private void initialize() {
         dinerTotalsListView.setItems(diners);
+        configureDinerTotalsListView();
     }
-
     /**
-     * Receives existing Bill and loads its diners into the Summary screen.
-     * @param bill the Bill containing the receipt, diners, and assignments.
+     * Receives the existing Bill, calculates the reconciled
+     * diner totals, and populates the ListView.
+     *
+     * @param bill The Bill containing the completed assignments.
      */
-    public void setBill(Bill bill){
+    public void setBill(Bill bill) {
+
+        // Store the existing Bill passed from ItemAssignmentController.
         this.bill = bill;
-        //clear previously displayed diners
+
+        // Clear any previous display data.
         diners.clear();
+        dinerTotals.clear();
+
+        // Calculate and store each diner's reconciled total.
+        dinerTotals = calculator.calculateReconciledTotals(bill);
+
+        // Track the combined total in whole cents.
+        long grandTotalCents = 0;
+
+        // Add each diner's reconciled amount.
+        // All amounts are already stored in whole cents.
+        for (long total : dinerTotals.values()) {
+            grandTotalCents += total;
+        }
+
+        // Convert the combined total back into dollars.
+        double grandTotal = grandTotalCents / 100.0;
+
+        // Display the grand total, including tax and tip.
+        grandTotalLabel.setText(
+                String.format(java.util.Locale.US, "$%.2f", grandTotal));
+
+        // Populate the observable list with the existing diners.
         diners.addAll(bill.getDiners());
     }
 
@@ -132,5 +173,62 @@ public class BillController {
                     "Unable to open Item Assignment."
             );
         }
+    }
+
+    /**
+     * Configures the ListView to display each diner's name
+     * alongside their reconciled final amount owed.
+     */
+    private void configureDinerTotalsListView() {
+
+        dinerTotalsListView.setCellFactory(
+                new Callback<ListView<Diner>, ListCell<Diner>>() {
+
+                    @Override
+                    public ListCell<Diner> call(ListView<Diner> listView) {
+
+                        return new ListCell<Diner>() {
+
+                            @Override
+                            protected void updateItem(Diner diner, boolean empty) {
+                                super.updateItem(diner, empty);
+
+                                // Clear the cell if there is no diner to display.
+                                if (empty || diner == null) {
+                                    setText(null);
+                                    setGraphic(null);
+                                    return;
+                                }
+
+                                // Create a label containing the diner's name.
+                                Label nameLabel = new Label(diner.getName());
+
+                                // Retrieve the diner's reconciled amount in whole cents.
+                                long totalCents = dinerTotals.get(diner);
+
+                                // Convert cents into dollars for display.
+                                double total = totalCents / 100.0;
+
+                                // Format the amount as dollars with two decimal places.
+                                Label totalLabel = new Label(
+                                        String.format(java.util.Locale.US, "$%.2f", total));
+
+                                // Place the two labels next to each other.
+                                HBox layout = new HBox(10, nameLabel, totalLabel);
+
+                                // Allow the name label to expand so the total
+                                // is pushed to the right side of the cell.
+                                nameLabel.setMaxWidth(Double.MAX_VALUE);
+                                HBox.setHgrow(nameLabel, Priority.ALWAYS);
+
+                                layout.setAlignment(Pos.CENTER_LEFT);
+
+                                // Display our custom layout instead of plain text.
+                                setText(null);
+                                setGraphic(layout);
+                            }
+                        };
+                    }
+                });
     }
 }
