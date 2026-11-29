@@ -31,5 +31,29 @@ public final class AlertUtils {
         return result.isPresent() && result.get() == ButtonType.OK;
     }
 
+    /**
+     * Displays a warning dialog to the user.
+     *
+     * @param title The title of the warning dialog.
+     * @param message The warning message displayed to the user.
+     */
+    public static void showWarning(String title, String message) {
+
+        // Create a JavaFX warning dialog.
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+
+        // Set the title of the dialog window.
+        alert.setTitle(title);
+
+        // Remove the default header.
+        alert.setHeaderText(null);
+
+        // Set the warning message.
+        alert.setContentText(message);
+
+        // Display the dialog and wait for the user to dismiss it.
+        alert.showAndWait();
+    }
+
 
 }

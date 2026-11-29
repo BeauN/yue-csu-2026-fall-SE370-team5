@@ -20,7 +20,7 @@ public class GeminiReceiptParser implements ReceiptParser {
 
     private final String apiKey;
 
-    private static final String MODEL = "gemini-2.5-flash";
+    private static final String MODEL = "gemini-3.8-flash";
 
     private static final String API_URL =
         "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -165,10 +165,12 @@ public class GeminiReceiptParser implements ReceiptParser {
 
             // Check API response
             if (response.statusCode() != 200) {
+                System.err.println(response.body());
 
                 throw new ReceiptParseException(
                     "Gemini API error: " + response.statusCode()
                 );
+
             }
 
 
@@ -242,6 +244,9 @@ public class GeminiReceiptParser implements ReceiptParser {
             throw e;
 
         } catch (IOException | InterruptedException e) {
+
+            // Print the underlying exception for debugging.
+            e.printStackTrace();
 
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
@@ -500,11 +505,14 @@ public class GeminiReceiptParser implements ReceiptParser {
             }
 
 
-            // Set receipt tax
+            // Set receipt tax.
             receipt.setTax(tax);
 
+            // Preserve the original total extracted from the receipt
+            // so we can compare it against our calculated total.
+            receipt.setReportedTotal(total);
 
-            // Return completed Receipt
+            // Return completed Receipt.
             return receipt;
 
 

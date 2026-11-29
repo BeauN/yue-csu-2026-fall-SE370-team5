@@ -6,6 +6,10 @@ public class Receipt {
     private ArrayList<ReceiptItem> items;
     private double tax;
     private double total;
+
+    // The original total extracted from the receipt image.
+    // Null if the receipt was created through manual entry.
+    private Double reportedTotal;
     
     public Receipt(String restaurantName){
         this.restaurantName = restaurantName;
@@ -59,6 +63,24 @@ public class Receipt {
     public double getTotal(){
         return this.total;
         
+    }
+
+    /**
+     * Returns the original total extracted from the receipt image.
+     *
+     * @return The reported total, or null for manual entry.
+     */
+    public Double getReportedTotal() {
+        return this.reportedTotal;
+    }
+
+    /**
+     * Stores the original total extracted from the receipt image.
+     *
+     * @param reportedTotal The total printed on the receipt.
+     */
+    public void setReportedTotal(Double reportedTotal) {
+        this.reportedTotal = reportedTotal;
     }
 
 }

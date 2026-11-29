@@ -12,11 +12,34 @@ import java.io.IOException;
 
 public class ReceiptSourceController {
     private File selectedFile;
+    private ReceiptParser receiptParser;
     @FXML
     private ImageView receiptImageView;
 
     @FXML
     private Button continueButton;
+
+    /**
+     * Initializes the receipt parser using the Gemini API key
+     * stored in the environment variables.
+     */
+    @FXML
+    private void initialize() {
+
+        // Retrieve the API key from the environment.
+        String apiKey = System.getenv("GEMINI_API_KEY");
+
+        // Check whether the API key exists and has been configured.
+        if (apiKey == null || apiKey.trim().isEmpty()) {
+            AlertUtils.showError("Missing API Key",
+                    "The Gemini API key has not been configured.");
+            return;
+        }
+
+        // Create the Gemini parser and store it using
+        // the ReceiptParser interface.
+        receiptParser = new GeminiReceiptParser(apiKey);
+    }
 
     @FXML
     protected void onUploadClick() {
@@ -47,21 +70,79 @@ public class ReceiptSourceController {
 
     @FXML
     protected void onContinueClick() {
-        if(selectedFile == null) {
+
+        // Make sure the user has selected a receipt image.
+        if (selectedFile == null) {
             return;
         }
+
+        // Make sure the receipt parser was initialized successfully.
+        if (receiptParser == null) {
+            AlertUtils.showError("Parser Unavailable",
+                    "The receipt parser has not been initialized.");
+            return;
+        }
+
         try {
+            // Send the selected image to the parser.
+            // The parser creates and returns a populated Receipt.
+            Receipt receipt = receiptParser.parseReceipt(selectedFile);
+
+            // Retrieve the original total extracted from the receipt.
+            Double reportedTotal = receipt.getReportedTotal();
+
+            // Check whether the parser provided a reported total.
+            if (reportedTotal != null) {
+
+                // Retrieve the total calculated from the items and tax.
+                double calculatedTotal = receipt.getTotal();
+
+                // Compare both totals in whole cents to avoid
+                // floating-point comparison errors.
+                if (Math.round(reportedTotal * 100.0) !=
+                        Math.round(calculatedTotal * 100.0)) {
+
+                    AlertUtils.showWarning("Receipt Total Mismatch",
+                            String.format(
+                                    "Reported total: $%.2f\n"
+                                            + "Calculated total: $%.2f\n\n"
+                                            + "Please review the receipt items and tax.",
+                                    reportedTotal, calculatedTotal));
+                }
+            }
+
+            // Create a Bill containing the parsed Receipt.
+            Bill bill = new Bill(receipt);
+
+
+            // Load the Receipt Review screen.
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("receipt-review-view.fxml")
-            );
+                    getClass().getResource("receipt-review-view.fxml"));
+
             Scene scene = new Scene(loader.load(), 390, 700);
 
-            Stage stage = (Stage)continueButton.getScene().getWindow();
+            // Retrieve the controller for the new screen.
+            ReceiptReviewController controller = loader.getController();
+
+            // Pass the newly created Bill to Receipt Review.
+            controller.setBill(bill);
+
+            // Display the Receipt Review screen.
+            Stage stage = (Stage) continueButton.getScene().getWindow();
             stage.setScene(scene);
+
+        } catch (ReceiptParseException e) {
+
+            // Handle errors that occur while parsing the receipt.
+            AlertUtils.showError("Receipt Parsing Error", e.getMessage());
+
         } catch (IOException e) {
+
+            // Handle errors that occur while loading the next screen.
             e.printStackTrace();
+            AlertUtils.showError("Navigation Error",
+                    "Unable to open the Receipt Review screen.");
         }
     }
-
 
 }
