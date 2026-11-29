@@ -19,26 +19,43 @@ public class ReceiptSourceController {
     @FXML
     private Button continueButton;
 
+
     /**
-     * Initializes the receipt parser using the Gemini API key
-     * stored in the environment variables.
+     * Initializes the primary and backup receipt parsers
+     * using API keys stored in environment variables.
      */
     @FXML
     private void initialize() {
 
-        // Retrieve the API key from the environment.
-        String apiKey = System.getenv("GEMINI_API_KEY");
+        // Retrieve both API keys from the environment.
+        String geminiApiKey = System.getenv("GEMINI_API_KEY");
+        String openAIApiKey = System.getenv("OPENAI_API_KEY");
 
-        // Check whether the API key exists and has been configured.
-        if (apiKey == null || apiKey.trim().isEmpty()) {
+        // Verify that the Gemini API key has been configured.
+        if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
             AlertUtils.showError("Missing API Key",
                     "The Gemini API key has not been configured.");
             return;
         }
 
-        // Create the Gemini parser and store it using
-        // the ReceiptParser interface.
-        receiptParser = new GeminiReceiptParser(apiKey);
+        // Verify that the OpenAI API key has been configured.
+        if (openAIApiKey == null || openAIApiKey.trim().isEmpty()) {
+            AlertUtils.showError("Missing API Key",
+                    "The OpenAI API key has not been configured.");
+            return;
+        }
+
+        // Create Gemini as our primary parser.
+        ReceiptParser primaryParser =
+                new GeminiReceiptParser(geminiApiKey);
+
+        // Create OpenAI as our backup parser.
+        ReceiptParser backupParser =
+                new OpenAIReceiptParser(openAIApiKey);
+
+        // Create the fallback parser using both parsing strategies.
+        receiptParser = new FallbackReceiptParser(
+                primaryParser, backupParser);
     }
 
     @FXML

@@ -164,13 +164,26 @@ public class GeminiReceiptParser implements ReceiptParser {
 
 
             // Check API response
+            // Check whether Gemini is unavailable due to rate limits,
+            // quota restrictions, or high demand.
+            if (response.statusCode() == 429 || response.statusCode() == 503) {
+
+                System.err.println(response.body());
+
+                throw new ParserUnavailableException(
+                        "Gemini is unavailable. HTTP status: "
+                                + response.statusCode()
+                );
+            }
+
+            // Handle all other unsuccessful API responses.
             if (response.statusCode() != 200) {
+
                 System.err.println(response.body());
 
                 throw new ReceiptParseException(
-                    "Gemini API error: " + response.statusCode()
+                        "Gemini API error: " + response.statusCode()
                 );
-
             }
 
 
