@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="700.0" prefWidth="390.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.splitdish.ReceiptReviewController">
+<AnchorPane prefHeight="700.0" prefWidth="390.0" stylesheets="@splitdish.css" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.splitdish.ReceiptReviewController">
    <children>
       <VBox alignment="TOP_CENTER" layoutX="72.0" layoutY="108.0" prefHeight="200.0" prefWidth="100.0" spacing="15.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="30.0">
          <children>
@@ -15,26 +15,26 @@
                 <TableColumn fx:id="priceColumn" prefWidth="100.0" text="Price" />
               </columns>
             </TableView>
-            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+            <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#onAddItemClick" text="Add" />
                   <Button mnemonicParsing="false" onAction="#onEditItemClick" text="Edit" />
                   <Button mnemonicParsing="false" onAction="#onDeleteItemClick" text="Delete" />
                </children>
             </HBox>
-            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+            <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Label prefWidth="100.0" text="Tax:" />
                   <TextField fx:id="taxField" onAction="#onTaxChanged" />
                </children>
             </HBox>
-            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+            <HBox alignment="CENTER" spacing="10.0">
                <children>
                   <Label prefWidth="100.0" text="Total:" />
                   <TextField fx:id="receiptTotalField" editable="false" />
                </children>
             </HBox>
-            <HBox alignment="CENTER" layoutX="10.0" layoutY="236.0" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+            <HBox alignment="CENTER" layoutX="10.0" layoutY="236.0" spacing="10.0">
                <children>
                   <Label prefWidth="100.0" text="Tip %:" />
                   <TextField fx:id="tipPercentageField" onAction="#onTipChanged" />
