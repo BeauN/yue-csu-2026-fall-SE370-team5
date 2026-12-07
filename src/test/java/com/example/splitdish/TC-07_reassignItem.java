@@ -13,14 +13,15 @@ Passed
 
 package com.example.splitdish;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
-public class testRemoveDinderWithAssignments {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+
+public class TC_07_reassignItem {
 
     // TC-07: reassign item
-    //TODO:
+    
     @Test
     void  testRemoveDinderWithAssignments() {
 
@@ -31,6 +32,7 @@ public class testRemoveDinderWithAssignments {
         Diner alex = new Diner("Alex");
         Diner bob = new Diner("Bob");
         
+        
 
         receipt.addItem(pizza);
        
@@ -39,14 +41,15 @@ public class testRemoveDinderWithAssignments {
 
         // Create the bill and set a 18% tip.
         Bill bill = new Bill(receipt);
-        bill.setTipPercentage(18.0);
-
+        bill.setTipPercentage(0.18);
+        bill.addDiner(alex);
+        bill.addDiner(bob);
     
         
 
         // Assign items to diners.
-        bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, bob, 1.0));
+        bill.addOrderShare(new OrderShare(pizza, alex, 0.5));
+        bill.addOrderShare(new OrderShare(pizza, bob, 0.5));
         
         // CALL: Calculate the final amounts.
         BillCalculator calculator = new BillCalculator();
