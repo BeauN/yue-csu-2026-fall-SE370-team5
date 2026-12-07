@@ -1,58 +1,61 @@
-/*Test Type	Functional
-Testing Range	Diner removal and share cleanup
-Testing Input	Existing bill with a shared Pizza and three diners.
-Testing Procedure	Remove one of the assigned diners; inspect assignment status.
-Expected Test Result	Removed diner’s shares are removed; affected item needs reassignment.
-Testers	Nathan, Beau
-Test Result	Passed 
-
-*/
-
-
-
 package com.example.splitdish;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
-public class testRemoveDinderWithAssignments {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
-    // TC-06: remove dinner with assignments
-    //TODO:
+public class TC_06_RemoveDinerWithAssignments {
+
+    // TC-06: remove diner with assignments
     @Test
-    void  testRemoveDinderWithAssignments() {
+    void testRemoveDinerWithAssignments() {
 
         // SETUP: Create the receipt and items.
         Receipt receipt = new Receipt("Test Restaurant");
+        ReceiptItem pizza = new ReceiptItem("Pizza", 30.00);
+        receipt.addItem(pizza);
+        receipt.setTax(0);
 
-        ReceiptItem pizza = new ReceiptItem("Pizza", 19.99);
+        Bill bill = new Bill(receipt);
+        bill.setTipPercentage(0.0);
+
         Diner alex = new Diner("Alex");
         Diner bob = new Diner("Bob");
         Diner peter = new Diner("Peter");
 
-        receipt.addItem(pizza);
+        bill.addDiner(alex);
+        bill.addDiner(bob);
+        bill.addDiner(peter);
 
-        receipt.setTax(0);
-        //receipt.setTip(0);
+        double oneThird = 1.0 / 3.0;
+        bill.addOrderShare(new OrderShare(pizza, alex, oneThird));
+        bill.addOrderShare(new OrderShare(pizza, bob, oneThird));
+        bill.addOrderShare(new OrderShare(pizza, peter, oneThird));
 
-        // Create the bill and set a 18% tip.
-        Bill bill = new Bill(receipt);
-        bill.setTipPercentage(0.0);
-
-    
-        
-
-        // Assign items to diners.
-        bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, bob, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, peter, 1.0));
-        
-        pizza.setPrice(30.00)
-
+        // ACT: Remove Peter
         bill.removeDiner(peter);
-        System.out.println(bill.getDiners()); 
-        System.out.println(bill.getOrderShares());
-        
+
+        // ASSERT 1: Peter's share is removed and Pizza now needs reassignment
+        BillCalculator calculator = new BillCalculator();
+        assertEquals(2, bill.getDiners().size());
+        assertEquals(2, bill.getOrderShares().size());
+        assertFalse(calculator.allItemsFullyAssigned(bill));
+        assertTrue(calculator.getUnassignedItems(bill).contains(pizza));
+
+        // REASSIGN: Update Alex and Bob to 1/2 share each
+        for (OrderShare share : bill.getSharesForItem(pizza)) {
+            bill.removeOrderShare(share);
+        }
+        bill.addOrderShare(new OrderShare(pizza, alex, 0.5));
+        bill.addOrderShare(new OrderShare(pizza, bob, 0.5));
+
+        assertTrue(calculator.allItemsFullyAssigned(bill));
+
+        Map<Diner, Long> totals = calculator.calculateReconciledTotals(bill);
+        assertEquals(1500L, totals.get(alex));
+        assertEquals(1500L, totals.get(bob));
     }
 }
