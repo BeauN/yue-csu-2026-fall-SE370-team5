@@ -1,8 +1,8 @@
 /*Test Type	Accuracy
 Testing Range	Equal three-way split
-Testing Input	Pizza $10; tax $0; tip 0%; Alex, Bob, Gilgamesh the king of Babylon.
+Testing Input	Pizza $10; tax $0; tip 0%; Alex, Bob, Charlie.
 Testing Procedure	Assign Pizza to all three diners. Open Summary.
-Expected Test Result	Alex $3.34, Bob $3.33, Gilgamesh the king of Babylon $3.33; total $10.00.
+Expected Test Result	Alex $3.34, Bob $3.33, Charlie $3.33; total $10.00.
 Testers	Skye Valdez, Beau
 Test Result	Passed — amounts confirmed correct.
  */
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
-public class testEqualSplit {
+public class TC_02_EqualSplitTest {
 
     // TC-02: Equal Split Test
     @Test
@@ -45,9 +45,10 @@ public class testEqualSplit {
         bill.addDiner(gilg);
 
         // Assign items to diners.
-        bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, bob, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, gilg, 1.0));
+        double oneThird = 1.0/3.0;
+        bill.addOrderShare(new OrderShare(pizza, alex, oneThird));
+        bill.addOrderShare(new OrderShare(pizza, bob, oneThird));
+        bill.addOrderShare(new OrderShare(pizza, gilg, oneThird));
     
 
         // CALL: Calculate the final amounts.
