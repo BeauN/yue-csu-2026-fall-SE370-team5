@@ -2,7 +2,7 @@
 Testing Range	Equal three-way split
 Testing Input	Pizza $10; tax $0; tip 0%; Alex, Bob, Gilgamesh the king of Babylon.
 Testing Procedure	Assign Pizza to all three diners. Open Summary.
-Expected Test Result	Alex $3.34, Bob $3.33, Charlie $3.33; total $10.00.
+Expected Test Result	Alex $3.34, Bob $3.33, Gilgamesh the king of Babylon $3.33; total $10.00.
 Testers	Skye Valdez, Beau
 Test Result	Passed — amounts confirmed correct.
  */
