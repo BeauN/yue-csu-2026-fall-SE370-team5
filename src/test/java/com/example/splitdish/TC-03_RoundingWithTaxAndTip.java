@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
-public class testRoundingWithTaxAndTip{
+public class TC_03_RoundingWithTaxAndTip{
 
     // TC-03: rounding with tax and tip
     @Test
@@ -35,7 +35,7 @@ public class testRoundingWithTaxAndTip{
 
         // Create the bill and set a 18% tip.
         Bill bill = new Bill(receipt);
-        bill.setTipPercentage(18.0);
+        bill.setTipPercentage(0.18);
 
         // Create and add diners.
         Diner alex = new Diner("Alex");
@@ -47,9 +47,10 @@ public class testRoundingWithTaxAndTip{
         bill.addDiner(charlie);
 
         // Assign items to diners.
-        bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, bob, 1.0));
-        bill.addOrderShare(new OrderShare(pizza, charlie, 1.0));
+        double oneThird = 1.0/3.0;
+        bill.addOrderShare(new OrderShare(pizza, alex, oneThird));
+        bill.addOrderShare(new OrderShare(pizza, bob, oneThird));
+        bill.addOrderShare(new OrderShare(pizza, charlie, oneThird));
     
 
         // CALL: Calculate the final amounts.
