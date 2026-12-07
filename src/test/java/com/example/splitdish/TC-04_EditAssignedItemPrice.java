@@ -11,11 +11,12 @@ Test Result	Passed — revised total confirmed.
 
 package com.example.splitdish;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
-public class testEditAssignedItemPrice{
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+
+public class TC_04_EditAssignedItemPrice{
 
     // TC-04: edit assigneditem
     @Test
@@ -32,7 +33,7 @@ public class testEditAssignedItemPrice{
         receipt.setTax(0);
         //receipt.setTip(0);
 
-        // Create the bill and set a 18% tip.
+        // Create the bill 
         Bill bill = new Bill(receipt);
         bill.setTipPercentage(0.0);
 
@@ -46,8 +47,9 @@ public class testEditAssignedItemPrice{
         // Assign items to diners.
         bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
         
-        pizza.setPrice(30.00)
-
+        pizza.setPrice(30.00);
+        receipt.recalculateTotal();
+        
         // CALL: Calculate the final amounts.
         BillCalculator calculator = new BillCalculator();
 
@@ -57,8 +59,8 @@ public class testEditAssignedItemPrice{
         long pizzaTotal = totals.get(alex);
         
 
-        // ASSERTION: ensure diners pay the amount expected
-        assertEquals(3000, alexTotal);
+        // ASSERTION: ensure total is correct
+        assertEquals(3000L, pizzaTotal);
         
     }
 }
