@@ -1,11 +1,13 @@
 
 package com.example.splitdish;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 
-public class BillCalculatorTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+
+
+public class TC_01_BasicBillCalculation {
 
     // TC-01: Basic Bill Calculation
     @Test
