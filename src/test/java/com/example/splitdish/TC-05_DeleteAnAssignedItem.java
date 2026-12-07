@@ -13,9 +13,9 @@ package com.example.splitdish;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import java.util.Map;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-public class testDeleteAnAssignedItem {
+public class TC_05_DeleteAnAssignedItem {
 
     // TC-05: delete an assigned item
     @Test
@@ -26,39 +26,35 @@ public class testDeleteAnAssignedItem {
 
         ReceiptItem pizza = new ReceiptItem("Pizza", 19.99);
         ReceiptItem burger = new ReceiptItem("Burger", 12.00);
-        
 
         receipt.addItem(pizza);
-        receipt.additem(burger)
-
+        receipt.addItem(burger);
         receipt.setTax(0);
-        //receipt.setTip(0);
 
-        // Create the bill and set a 18% tip.
+        // Create the bill 
         Bill bill = new Bill(receipt);
         bill.setTipPercentage(0.0);
 
         // Create and add diners.
         Diner alex = new Diner("Alex");
-        
-        
-
         bill.addDiner(alex);
-        
 
         // Assign items to diners.
         bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
         bill.addOrderShare(new OrderShare(burger, alex, 1.0));
-        
-      
 
-        totalWithBurger = recepit.getSubtotal();
+        double totalWithBurger = receipt.getSubtotal();
+
+        // Remove burger shares and item
+        for (OrderShare share : bill.getSharesForItem(burger)) {
+            bill.removeOrderShare(share);
+        }
         receipt.removeItem(burger);
-        bill.removeOrderShare(burger, alex, 1.0);
-        totalWithNoBurger = receipt.getSubtotal();
-        
-        // ASSERTION: ensure the total is not the same.
+
+        double totalWithNoBurger = receipt.getSubtotal();
+
+        // ASSERTION: ensure the total is not the same and equals Pizza only.
         assertNotEquals(totalWithBurger, totalWithNoBurger);
-        
+        assertEquals(19.99, totalWithNoBurger, 0.001);
     }
 }
