@@ -21,9 +21,9 @@ import org.junit.jupiter.api.Test;
 public class TC_07_reassignItem {
 
     // TC-07: reassign item
-    
+    //TODO:
     @Test
-    void  testRemoveDinderWithAssignments() {
+    void  testRemoveDinerWithAssignments() {
 
         // SETUP: Create the receipt and items.
         Receipt receipt = new Receipt("Test Restaurant");
@@ -46,18 +46,29 @@ public class TC_07_reassignItem {
         bill.addDiner(bob);
     
         
+        
 
         // Assign items to diners.
-        bill.addOrderShare(new OrderShare(pizza, alex, 0.5));
+        bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
+         BillCalculator calculator = new BillCalculator();    
+        Map<Diner, Long> totals =
+            calculator.calculateReconciledTotals(bill);
+        long alexTotal = totals.get(alex);
+        assertEquals(3705L, alexTotal);
+        // Assign items to diners.
+
+        for (OrderShare share : bill.getSharesForItem(pizza)) {
+            bill.removeOrderShare(share);
+        }
+    
         bill.addOrderShare(new OrderShare(pizza, bob, 0.5));
+        bill.addOrderShare(new OrderShare(pizza, alex, 0.5));
+        //assertEquals(30.00, bill);
         
         // CALL: Calculate the final amounts.
-        BillCalculator calculator = new BillCalculator();
-
-        Map<Diner, Long> totals =
-                calculator.calculateReconciledTotals(bill);
-
-        long alexTotal = totals.get(alex);
+        
+        totals = calculator.calculateReconciledTotals(bill);
+        alexTotal = totals.get(alex);
         long bobTotal = totals.get(bob);
 
         // ASSERTION: Check the results in cents.
