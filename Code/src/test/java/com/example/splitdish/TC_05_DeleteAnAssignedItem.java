@@ -65,7 +65,7 @@ public class TC_05_DeleteAnAssignedItem {
         // ASSERTION: ensure there are no shares for burger
         assertTrue(bill.getSharesForItem(burger).isEmpty());
         assertNotEquals(alexShareBefore, alexShareAfter);
-        assertNotEquals(beforeBurgerGoneTotal, afterBurgerGoneTotal);
+        assertEquals(19.99, alexShareAfter, 0.001);
         assertEquals(19.99, afterBurgerGoneTotal);
     }
 }
