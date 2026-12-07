@@ -10,10 +10,10 @@ Test Result	Passed
 
 
 package com.example.splitdish;
-
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 public class TC_05_DeleteAnAssignedItem {
 
@@ -43,18 +43,29 @@ public class TC_05_DeleteAnAssignedItem {
         bill.addOrderShare(new OrderShare(pizza, alex, 1.0));
         bill.addOrderShare(new OrderShare(burger, alex, 1.0));
 
-        double totalWithBurger = receipt.getSubtotal();
 
+        //make calculator
+        BillCalculator calculator = new BillCalculator();
+
+        double beforeBurgerGoneTotal = bill.getReceipt().getSubtotal();
+        //calc what alex owes
+        double alexShareBefore;
+        alexShareBefore=calculator.calculateDinerSubtotal(alex, bill);
+       
         // Remove burger shares and item
         for (OrderShare share : bill.getSharesForItem(burger)) {
             bill.removeOrderShare(share);
         }
         receipt.removeItem(burger);
 
-        double totalWithNoBurger = receipt.getSubtotal();
+        
+        double afterBurgerGoneTotal = bill.getReceipt().getSubtotal();
 
-        // ASSERTION: ensure the total is not the same and equals Pizza only.
-        assertNotEquals(totalWithBurger, totalWithNoBurger);
-        assertEquals(19.99, totalWithNoBurger, 0.001);
+        double alexShareAfter = calculator.calculateDinerSubtotal(alex, bill);
+        // ASSERTION: ensure there are no shares for burger
+        assertTrue(bill.getSharesForItem(burger).isEmpty());
+        assertNotEquals(alexShareBefore, alexShareAfter);
+        assertNotEquals(beforeBurgerGoneTotal, afterBurgerGoneTotal);
+        assertEquals(19.99, afterBurgerGoneTotal);
     }
 }
